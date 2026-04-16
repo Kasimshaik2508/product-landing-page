@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #87CEEB;
+        }
+
+        .container {
+            margin-top: 50px;
+        }
+
+        input {
+            padding: 10px;
+            width: 200px;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        .weather-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            display: inline-block;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌦 Weather App</h1>
+
+    <input type="text" id="city" placeholder="Enter city">
+    <button onclick="getWeather()">Search</button>
+    <button onclick="getLocationWeather()">Use My Location</button>
+
+    <div class="weather-box" id="weather"></div>
+</div>
+
+<script>
+const apiKey = "YOUR_API_KEY_HERE";
+
+// Manual city input
+function getWeather() {
+    const city = document.getElementById("city").value;
+
+    fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`)
+    .then(res => res.json())
+    .then(data => {
+        displayWeather(data);
+    });
+}
+
+// Auto location
+function getLocationWeather() {
+    navigator.geolocation.getCurrentPosition(position => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
+        fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`)
+        .then(res => res.json())
+        .then(data => {
+            displayWeather(data);
+        });
+    });
+}
+
+// Display result
+function displayWeather(data) {
+    const weatherDiv = document.getElementById("weather");
+
+    weatherDiv.innerHTML = `
+        <h2>${data.name}</h2>
+        <p>🌡 Temp: ${data.main.temp} °C</p>
+        <p>☁ Weather: ${data.weather[0].description}</p>
+        <p>💧 Humidity: ${data.main.humidity}%</p>
+    `;
+}
+</script>
+
+</body>
+</html>
